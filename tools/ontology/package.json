@@ -1,0 +1,13 @@
+{
+  "name": "jp-tax-okf-ontology",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "build": "node build.mjs --write",
+    "test": "node build.mjs --check"
+  },
+  "dependencies": {
+    "onto-ts": "0.2.4"
+  }
+}

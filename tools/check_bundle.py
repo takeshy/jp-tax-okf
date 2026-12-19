@@ -108,7 +108,7 @@ def main():
     concepts = 0
     for p in sorted(ROOT.rglob("*.md")):
         rel = p.relative_to(ROOT)
-        if any(part.startswith(".") for part in rel.parts):
+        if "node_modules" in rel.parts or any(part.startswith(".") for part in rel.parts):
             continue
         text = p.read_text(encoding="utf-8")
         raw, body = split(text)

@@ -11,12 +11,44 @@
 > - 通達の写し6件（所得税基本通達、措置法通達、消費税の経理の通達）、告示2件（国税庁告示、財務大臣の告示）、国税庁の案内2件は、2026-12-19 に `python3 tools/check_circulars.py` で国税庁・財務省の実際のページ（HTML と PDF）と照合し、本文がそのまま含まれることを確かめました。国税庁の案内（タックスアンサー、申告の手引き）は法令でも通達でもなく、`type: NTA Guidance` として区別しています。
 > - 2027-01-01 施行の青色申告特別控除の改正が「令和9年分以後の所得税」に適用されることは、改正法の附則33条で確かめました。この条は e-Gov の抄録に入っていないため、衆議院の制定法律のページから写し、同じツールでページと照合しています。
 
+## Accounting で判定する
+
+1. [Releases](https://github.com/takeshy/jp-tax-okf/releases) のオントロジー配布版から `jp-tax-okf-ontology.zip` を入手します。手元で作る手順は下にあります。リポジトリを取得済みなら、そのルートの [ontology.md](ontology.md) と `sources/` も同じ配置で使えます。
+2. ZIP を Vault に展開します。`jp-tax-okf/ontology.md` と `jp-tax-okf/sources/` の位置関係を保ってください。更新時は編集したノートを退避し、旧版と混ざらないようフォルダ単位で差し替えます。
+3. [Accounting](https://github.com/takeshy/obsidian-accounting) の「OKF のルールで判定」で `jp-tax-okf/ontology.md` を選びます。判定には AI も Python も不要です。Local LLM Hub・LLM Hub の「オントロジーをテスト」では、ノート末尾の事例をローカルで照合できます。
+4. 「判定する対象」で分野を選び、事実が分かる項目だけに回答します。結果の「根拠」から収録した条文や通達を開けます。
+
+例えば減価償却資産の取得価額を 150000 円、取得日を 2026-04-01 とし、リース・使用可能期間1年未満・主要業務以外の貸付け用をすべて「いいえ」、青色申告と年の限度内を「はい」にします。従業員数が空欄の間は改正後の中小特例が「未確定」、400 人なら「該当」、401 人なら「非該当」です。
+
+| 対象 | 判定する内容 | 別途確認すること |
+|---|---|---|
+| 業務用の減価償却資産 | 少額・一括・通常・中小特例の候補。特例は取得日が 2020-04-01〜2029-03-31 の範囲 | 取得単位、業務供用、年の限度の残額、適用手続き。複数の候補を併用できるとは限りません |
+| 必要経費 | 一般の費用の債務確定と不算入項目の確認 | 償却費や現金主義等の特例、45条の不算入項目に当たるか |
+| 家事関連費 | 業務分の区分、通達の取扱い、青色申告の記録による確認 | 按分基準と実際の金額。業務割合は 50% なら 5000 と入力 |
+| 青色申告特別控除 | 2026年分と2027年分の上限区分 | 所得による限度、保存・届出の要件。複数事業の2027年分の制限には未確認の解釈を含みます |
+
+機械的なテストは、専門家による税務上の確認とは別です。対象外の期間に表示される「非該当」は、その期間の制度についての結論には使えません。金額の計算は [計算の一覧](computations/index.md) を参照してください。
+
+### 配布用 ZIP を作る
+
+Node.js 22.18 以上、Python 3、PyYAML を使います。保存済み PDF の照合には日本語を扱える Poppler の `pdftotext` が必要です。
+
+```sh
+npm ci --prefix tools/ontology --ignore-scripts
+python3 tools/package_ontology.py
+```
+
+生成物は `dist/jp-tax-okf-ontology.zip` です。JSON-LD の検証、期待値の照合、バンドル検査とテストを通してから、定義、引用した資料、目次、履歴、ライセンスだけを収録します。判定定義と例を変更するときは `tools/ontology/rules.mjs` と `examples.mjs` を編集し、`npm run build --prefix tools/ontology` で `ontology.md` を再生成します。条文の収録内容が変わった場合は、条件と期待値も見直してください。
+
+GitHub Actions は pull request、main への push、手動実行で ZIP を検査し、成果物に保存します。`ontology-v` で始まるタグの push 時だけ、そのタグの GitHub Release に検査した ZIP を添付します。
+
 ## 構成
 
 ```
 tax-okf/
   index.md               バンドルのメタデータ（okf_version など）と目次
   log.md                 変更履歴
+  ontology.md            出典付きの JSON-LD 定義、判定範囲、期待値付きのテスト
   concepts/              判定に使う概念（type: Tax Rule / Decision Procedure）
     hitsuyo-keihi.md       必要経費の範囲
     kaji-kanrenhi.md       家事関連費と按分

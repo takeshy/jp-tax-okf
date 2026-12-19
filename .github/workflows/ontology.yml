@@ -1,0 +1,53 @@
+name: Ontology distribution
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["ontology-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python -m pip install PyYAML==6.0.3
+      - run: npm ci --prefix tools/ontology --ignore-scripts
+      - run: python tools/package_ontology.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp-tax-okf-ontology
+          path: dist/jp-tax-okf-ontology.zip
+          if-no-files-found: error
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ontology-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jp-tax-okf-ontology
+      - name: Publish the checked bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" jp-tax-okf-ontology.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "個人事業の所得税・判定用オントロジー $GITHUB_REF_NAME" \
+            --notes "jp-tax-okf-ontology.zip を Vault に展開し、Accounting の「OKF のルールで判定」で ontology.md を選択してください。専門家未確認の見本です。対象期間、判定の範囲、出典を利用前にご確認ください。"
