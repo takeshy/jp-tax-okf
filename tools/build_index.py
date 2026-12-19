@@ -58,6 +58,11 @@ def build() -> str:
             out.append(line)
         out.append("")
     files = sorted(p for p in SOURCES.glob("*.md") if p.name != "index.md")
+    pages = [p for p in files if front(p, "type") == "Statute Provision" and front(p, "x-jptax-page-check") == "true"]
+    if pages:
+        out.append("# 改正法の附則（衆議院のページから）\n")
+        out += [f"* [{front(p, 'title')}]({p.name})" for p in pages]
+        out.append("")
     for typ, head in OTHERS:
         items = [p for p in files if front(p, "type") == typ]
         if items:

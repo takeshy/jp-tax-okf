@@ -47,15 +47,16 @@ class RenderTest(unittest.TestCase):
         self.assertEqual([x["耐用年数"] for x in soft], [3, 5])
 
 class CircularTest(unittest.TestCase):
-    """html/ は 2026-12-19 に国税庁から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし）。"""
+    """html/ は 2026-12-19 に国税庁と衆議院から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし。大きいものは .html.gz）。"""
     def page(self, name):
         import check_circulars as cc
-        return cc.decode((HERE / "html" / f"{name}.html").read_bytes())
+        return cc.decode(cc.saved_page(HERE / "html", name))
 
     def test_saved_pages(self):
         import check_circulars as cc
         found = [p.stem for p, _, _ in cc.circulars()]
         self.assertIn("nta-kokuji-r7-2", found)  # 告示（Public Notice）も照合の対象
+        self.assertIn("sochiho-fusoku-r8-12-33", found)  # 衆議院のページから写した附則も対象
         for path, url, text in cc.circulars():
             self.assertIn(cc.squash(text), cc.page_text(self.page(path.stem)), path.stem)
         html = self.page("kihon-tsutatsu-45-1-45-2").replace("50％を超える", "50％以上の")

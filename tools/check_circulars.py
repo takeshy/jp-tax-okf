@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""通達・告示の写し（sources/ の type: Tax Circular / Public Notice）を、国税庁のページの本文と照合する。
+"""e-Gov 以外の公式ページから写した本文を、そのページと照合する。
+
+対象は sources/ の type: Tax Circular / Public Notice（国税庁のページ）と、
+frontmatter に x-jptax-page-check: true がある写し（例 衆議院のページの改正法附則）。
 
   python3 tools/check_circulars.py                 # 国税庁のページを取って照合（書き換えない）
   python3 tools/check_circulars.py --html DIR      # ネットに出ず、DIR/<ファイル名>.html と照合
@@ -8,7 +11,7 @@
 写しの本文も同じように空白を取り除き、その全体がページの本文にそのまま含まれていれば OK。
 標準ライブラリのみ。
 """
-import argparse, re, sys, urllib.request
+import argparse, gzip, re, sys, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -68,10 +71,19 @@ def fetch(url: str) -> str:
         return decode(res.read(), res.headers.get_content_charset())
 
 
+def saved_page(directory: Path, stem: str) -> bytes:
+    """保存したページを読む。大きなページは gzip で <stem>.html.gz として置ける。"""
+    gz = directory / f"{stem}.html.gz"
+    if gz.exists():
+        return gzip.decompress(gz.read_bytes())
+    return (directory / f"{stem}.html").read_bytes()
+
+
 def circulars():
     for p in sorted(SOURCES.glob("*.md")):
         md = p.read_text(encoding="utf-8")
-        if "\ntype: Tax Circular\n" not in md and "\ntype: Public Notice\n" not in md:
+        if ("\ntype: Tax Circular\n" not in md and "\ntype: Public Notice\n" not in md
+                and "\nx-jptax-page-check: true\n" not in md):
             continue
         url = re.search(r'^resource:\s*"?([^"\n]+)"?', md, re.M).group(1)
         yield p, url, regen.extract_text(md) or ""
@@ -79,11 +91,11 @@ def circulars():
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--html", type=Path, help="取得済み HTML のディレクトリ（<写しのファイル名>.html）")
+    ap.add_argument("--html", type=Path, help="取得済み HTML のディレクトリ（<写しのファイル名>.html か .html.gz）")
     a = ap.parse_args()
     status = 0
     for path, url, text in circulars():
-        html = decode((a.html / f"{path.stem}.html").read_bytes()) if a.html else fetch(url)
+        html = decode(saved_page(a.html, path.stem)) if a.html else fetch(url)
         ok = squash(text) in page_text(html)
         print(("OK  " if ok else "DIFF") + f" {path.stem}  {url}")
         if not ok:
