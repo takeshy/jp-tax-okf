@@ -20,4 +20,4 @@ x-jptax-circular-ids: ["45－1", "45－2"]
 
 # 注意
 
-通達は e-Gov 法令API の対象外です。`tools/check_circulars.py` で国税庁のページと照合できます。
+通達は e-Gov 法令API の対象外です。2026-12-19 に `tools/check_circulars.py` で国税庁のページと照合し、本文がそのまま含まれることを確かめました。

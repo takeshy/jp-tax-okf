@@ -51,12 +51,21 @@ def page_text(html: str) -> str:
     return squash("".join(p.parts))
 
 
+def decode(raw: bytes, header_charset: str | None = None) -> str:
+    """HTTP ヘッダの charset、なければ meta の charset で読む。Shift_JIS は cp932 として読む。"""
+    charset = header_charset
+    if not charset:
+        m = re.search(rb'charset=["\']?([A-Za-z0-9_-]+)', raw[:4096])
+        charset = m.group(1).decode("ascii") if m else "utf-8"
+    if charset.lower().replace("-", "_") in ("shift_jis", "sjis", "x_sjis"):
+        charset = "cp932"  # 国税庁のページは Shift_JIS 宣言で、全角ダッシュなど cp932 の文字を含む
+    return raw.decode(charset, errors="replace")
+
+
 def fetch(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "tax-okf-check/0.1"})
     with urllib.request.urlopen(req, timeout=60) as res:
-        raw = res.read()
-        charset = res.headers.get_content_charset() or "utf-8"
-    return raw.decode(charset, errors="replace")
+        return decode(res.read(), res.headers.get_content_charset())
 
 
 def circulars():
@@ -74,7 +83,7 @@ def main() -> int:
     a = ap.parse_args()
     status = 0
     for path, url, text in circulars():
-        html = (a.html / f"{path.stem}.html").read_text(encoding="utf-8") if a.html else fetch(url)
+        html = decode((a.html / f"{path.stem}.html").read_bytes()) if a.html else fetch(url)
         ok = squash(text) in page_text(html)
         print(("OK  " if ok else "DIFF") + f" {path.stem}  {url}")
         if not ok:

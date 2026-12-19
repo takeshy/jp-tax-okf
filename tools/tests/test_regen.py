@@ -33,13 +33,24 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(len(table), 99)
 
 class CircularTest(unittest.TestCase):
-    def test_html_fixtures(self):
+    """html/ は 2026-12-19 に国税庁から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし）。"""
+    def page(self, name):
+        import check_circulars as cc
+        return cc.decode((HERE / "html" / f"{name}.html").read_bytes())
+
+    def test_saved_pages(self):
         import check_circulars as cc
         for path, url, text in cc.circulars():
-            html = (HERE / "html" / f"{path.stem}.html").read_text(encoding="utf-8")
-            self.assertIn(cc.squash(text), cc.page_text(html), path.stem)
-        html = (HERE / "html" / "kihon-tsutatsu-45-1-45-2.html").read_text(encoding="utf-8").replace("50％を超える", "50％以上の")
+            self.assertIn(cc.squash(text), cc.page_text(self.page(path.stem)), path.stem)
+        html = self.page("kihon-tsutatsu-45-1-45-2").replace("50％を超える", "50％以上の")
         self.assertNotIn(cc.squash("50％を超える"), cc.page_text(html))
+
+    def test_decode_charset(self):
+        import check_circulars as cc
+        raw = '<meta content="text/html; charset=shift_jis" http-equiv="Content-Type"><p>45－1 家事関連費</p>'.encode("cp932")
+        self.assertIn("45－1", cc.decode(raw))                # meta の Shift_JIS を cp932 で読む
+        self.assertIn("45－1", cc.decode(raw, "Shift_JIS"))   # ヘッダの Shift_JIS も同じ
+        self.assertEqual(cc.decode("家事".encode("utf-8")), "家事")  # 宣言がなければ UTF-8
 
 if __name__ == "__main__":
     unittest.main()
