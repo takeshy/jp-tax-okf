@@ -21,12 +21,17 @@ def load(name: str):
 
 def execute(name: str, params: dict) -> dict:
     mod, path = load(name)
-    return {
+    receipt = {
         "computation": f"/references/computations/{name}.py",
         "code_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "params": params,
         "result": mod.run(params),
     }
+    data = getattr(mod, "DATA_FILES", [])
+    if data:
+        root = HERE.parents[1]
+        receipt["data_sha256"] = {"/" + str(Path(f).resolve().relative_to(root)): hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in data}
+    return receipt
 
 
 if __name__ == "__main__":

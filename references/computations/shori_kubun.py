@@ -1,19 +1,26 @@
 """減価償却資産の処理区分の判定（所得税・個人）。
 
 concepts/genka-shokyaku/shori-kubun.md の手順をそのまま実装したもの。
-条文の数値は e-Gov 現行版（2026-12-01施行版）による。
+条文の数値は e-Gov の条文による。中小特例は取得日で新旧の条文を使い分ける
+（令和八年法律第十二号附則35条、令和八年政令第九十八号附則9条）。
 入力も出力も JSON にできる値だけを使う。
 """
 from datetime import date
 
 SHOGAKU_LIMIT = 100_000          # 所得税法施行令138条1項
 IKKATSU_LIMIT = 200_000          # 所得税法施行令139条1項
-TOKUREI_LIMIT = 400_000          # 租税特別措置法28条の2第1項
-TOKUREI_YEAR_CAP = 3_000_000     # 同上
-TOKUREI_EMPLOYEES = 400          # 租税特別措置法施行令18条の5第1項
-TOKUREI_FROM = date(2006, 4, 1)  # 措法28条の2第1項
-TOKUREI_UNTIL = date(2029, 3, 31)
-REFORM_CHECK_BEFORE = date(2026, 4, 1)  # これより前の取得は附則の経過措置を要確認
+TOKUREI_YEAR_CAP = 3_000_000     # 租税特別措置法28条の2第1項
+TOKUREI_FROM = date(2006, 4, 1)  # 同上
+REFORM_DATE = date(2026, 4, 1)   # 令和八年法律第十二号の施行日（附則1条）
+
+# 取得日が REFORM_DATE より前: 旧条文（附則35条・政令附則9条により従前の例）
+TOKUREI_OLD = {"limit": 300_000, "employees": 500, "until": date(2026, 3, 31),
+               "cite": ["/sources/sochiho-28-2-r20260101.md", "/sources/sochiho-shikorei-18-5-r20260101.md",
+                        "/sources/sochiho-fusoku-r8-12-35.md", "/sources/sochiho-shikorei-fusoku-r8-98-9.md"]}
+# 取得日が REFORM_DATE 以後: 現行条文
+TOKUREI_NEW = {"limit": 400_000, "employees": 400, "until": date(2029, 3, 31),
+               "cite": ["/sources/sochiho-28-2.md", "/sources/sochiho-shikorei-18-5.md",
+                        "/sources/sochiho-fusoku-r8-12-35.md"]}
 
 
 def run(params: dict) -> dict:
@@ -53,10 +60,11 @@ def run(params: dict) -> dict:
         })
 
     cap = TOKUREI_YEAR_CAP if months == 12 else TOKUREI_YEAR_CAP * months // 12
+    rule = TOKUREI_OLD if acquired < REFORM_DATE else TOKUREI_NEW
     sme = (
-        blue and employees is not None and int(employees) <= TOKUREI_EMPLOYEES
-        and TOKUREI_FROM <= acquired <= TOKUREI_UNTIL
-        and SHOGAKU_LIMIT <= cost < TOKUREI_LIMIT and not lent
+        blue and employees is not None and int(employees) <= rule["employees"]
+        and TOKUREI_FROM <= acquired <= rule["until"]
+        and SHOGAKU_LIMIT <= cost < rule["limit"] and not lent
     )
     if sme:
         if used + cost <= cap:
@@ -66,12 +74,11 @@ def run(params: dict) -> dict:
                 "mandatory": False,
                 "year_cap": cap,
                 "cap_remaining_after": cap - used - cost,
-                "cite": ["/sources/sochiho-28-2.md", "/sources/sochiho-shikorei-18-5.md"],
+                "price_limit": rule["limit"],
+                "cite": rule["cite"],
             })
         else:
             notes.append(f"中小特例はその年の限度 {cap} 円を超えるため使えない（使用済み {used} 円）。")
-        if acquired < REFORM_CHECK_BEFORE:
-            notes.append("2026-04-01より前の取得: 中小特例の基準額は改正法附則の経過措置で変わりうる（未確認）。")
         if employees is None:
             notes.append("従業員数が未入力。")
 

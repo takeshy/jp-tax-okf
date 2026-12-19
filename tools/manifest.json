@@ -191,6 +191,254 @@
         "少額減価償却資産",
         "中小事業者"
       ]
+    },
+    {
+      "file": "sochiho-fusoku-r8-12-1",
+      "law_id": "332AC0000000026",
+      "label": "附則（令和八年法律第十二号）第1条",
+      "caption": "施行期日",
+      "tags": [
+        "改正",
+        "施行期日",
+        "附則"
+      ],
+      "suppl": {
+        "amend_law_num": "令和八年三月三一日法律第一二号",
+        "article": "1",
+        "items": [
+          "5"
+        ]
+      }
+    },
+    {
+      "file": "sochiho-fusoku-r8-12-35",
+      "law_id": "332AC0000000026",
+      "label": "附則（令和八年法律第十二号）第35条",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例に関する経過措置",
+      "tags": [
+        "改正",
+        "経過措置",
+        "附則",
+        "少額減価償却資産"
+      ],
+      "suppl": {
+        "amend_law_num": "令和八年三月三一日法律第一二号",
+        "article": "35"
+      }
+    },
+    {
+      "file": "sochiho-shikorei-fusoku-r8-98-9",
+      "law_id": "332CO0000000043",
+      "label": "附則（令和八年政令第九十八号）第9条",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例に関する経過措置",
+      "tags": [
+        "改正",
+        "経過措置",
+        "附則",
+        "少額減価償却資産"
+      ],
+      "suppl": {
+        "amend_law_num": "令和八年三月三一日政令第九八号",
+        "article": "9"
+      }
+    },
+    {
+      "file": "sochiho-28-2-r20260101",
+      "law_id": "332AC0000000026",
+      "revision_id": "332AC0000000026_20260101_507AC1000000002",
+      "elm": "MainProvision-Article_28_2",
+      "label": "第28条の2（2026-03-31以前に取得した資産に適用される旧条文）",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例",
+      "tags": [
+        "減価償却",
+        "少額減価償却資産",
+        "中小事業者",
+        "旧条文"
+      ]
+    },
+    {
+      "file": "sochiho-shikorei-18-5-r20260101",
+      "law_id": "332CO0000000043",
+      "revision_id": "332CO0000000043_20260101_507CO0000000277",
+      "elm": "MainProvision-Article_18_5",
+      "label": "第18条の5（2026-03-31以前に取得した資産に適用される旧条文）",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例",
+      "tags": [
+        "減価償却",
+        "少額減価償却資産",
+        "中小事業者",
+        "旧条文"
+      ]
+    },
+    {
+      "file": "sochiho-10-8-6",
+      "law_id": "332AC0000000026",
+      "elm": "MainProvision-Article_10-Paragraph_8-Item_6",
+      "label": "第10条第8項第6号",
+      "caption": "中小事業者の定義",
+      "caption_note": "見出しは条文から取得していない（号単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "中小事業者",
+        "定義"
+      ]
+    },
+    {
+      "file": "sochiho-kisoku-9-6",
+      "law_id": "332M50000040015",
+      "elm": "MainProvision-Article_9_6",
+      "label": "第9条の6",
+      "caption": "青色申告特別控除",
+      "tags": [
+        "青色申告特別控除",
+        "記帳要件",
+        "電子帳簿"
+      ]
+    },
+    {
+      "file": "sochiho-kisoku-9-6-r20270101",
+      "law_id": "332M50000040015",
+      "revision_id": "332M50000040015_20270101_508M60000040021",
+      "elm": "MainProvision-Article_9_6",
+      "label": "第9条の6（2027-01-01施行版）",
+      "caption": "青色申告特別控除",
+      "tags": [
+        "青色申告特別控除",
+        "記帳要件",
+        "電子帳簿",
+        "改正"
+      ]
+    },
+    {
+      "file": "denchoho-kisoku-5-5",
+      "law_id": "410M50000040043",
+      "elm": "MainProvision-Article_5-Paragraph_5",
+      "label": "第5条第5項",
+      "caption": "優良な電子帳簿の要件",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "電子帳簿",
+        "優良電子帳簿"
+      ]
+    },
+    {
+      "file": "denchoho-kisoku-5-4-r20270101",
+      "law_id": "410M50000040043",
+      "revision_id": "410M50000040043_20270101_507M60000040028",
+      "elm": "MainProvision-Article_5-Paragraph_4",
+      "label": "第5条第4項（2027-01-01施行版）",
+      "caption": "優良な電子帳簿の要件",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "電子帳簿",
+        "優良電子帳簿",
+        "改正"
+      ]
+    },
+    {
+      "file": "denchoho-kisoku-5-5-r20270101",
+      "law_id": "410M50000040043",
+      "revision_id": "410M50000040043_20270101_507M60000040028",
+      "elm": "MainProvision-Article_5-Paragraph_5",
+      "label": "第5条第5項（2027-01-01施行版）",
+      "caption": "電子取引の取引情報の保存の要件（特定電子計算機処理システム）",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "電子帳簿",
+        "電子取引",
+        "改正"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-57",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_57",
+      "label": "第57条",
+      "caption": "取引の記録等",
+      "tags": [
+        "青色申告",
+        "正規の簿記",
+        "記帳要件"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-67-1",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_67-Paragraph_1",
+      "label": "第67条第1項",
+      "caption": "小規模事業者等の収入及び費用の帰属時期",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "青色申告",
+        "現金主義"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-147",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_147",
+      "label": "第147条",
+      "caption": "青色申告の承認があつたものとみなす場合",
+      "tags": [
+        "青色申告"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-148-1",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_148-Paragraph_1",
+      "label": "第148条第1項",
+      "caption": "青色申告者の帳簿書類",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "青色申告",
+        "帳簿"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-6",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_6",
+      "label": "第6条",
+      "caption": "減価償却資産の範囲",
+      "tags": [
+        "減価償却",
+        "減価償却資産"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-98",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_98",
+      "label": "第98条",
+      "caption": "必要経費に算入されない貨物割に係る延滞税等の範囲",
+      "tags": [
+        "必要経費",
+        "損害賠償金"
+      ]
+    },
+    {
+      "file": "kokuzei-tsusokuho-10-1",
+      "law_id": "337AC0000000066",
+      "elm": "MainProvision-Article_10-Paragraph_1",
+      "label": "第10条第1項",
+      "caption": "期間の計算",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "期間",
+        "期限"
+      ]
+    },
+    {
+      "file": "sochiho-shikorei-5-3-8",
+      "law_id": "332CO0000000043",
+      "elm": "MainProvision-Article_5_3-Paragraph_8",
+      "label": "第5条の3第8項",
+      "caption": "中小事業者の範囲",
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。",
+      "tags": [
+        "中小事業者",
+        "定義"
+      ]
     }
   ]
 }

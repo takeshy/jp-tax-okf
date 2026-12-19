@@ -13,6 +13,9 @@ manifest.json の各項目:
   law_id       e-Gov の法令ID（例 340AC0000000033 = 所得税法）
   revision_id  省略可。指定すると、その改正版に固定して取る（未施行版を見るとき）
   elm          取り出す要素（例 MainProvision-Article_37, MainProvision-Article_45-Paragraph_1）
+  suppl        省略可。改正法の附則を取るとき {"amend_law_num": "令和八年三月三一日法律第一二号",
+               "article": "35", "items": ["5"]}。法令全体を取り、その改正法の附則から条を取り出す。
+               items を書くと、その条の第1項の柱書と、挙げた号だけを描画する。
 """
 
 from __future__ import annotations
@@ -37,8 +40,10 @@ IGNORED_TAGS = {"Rt"}  # ルビの読みは本文に含めない
 
 def api_url(entry: dict) -> str:
     target = entry.get("revision_id") or entry["law_id"]
-    query = urllib.parse.urlencode({"response_format": "json", "elm": entry["elm"]})
-    return f"{API}/law_data/{target}?{query}"
+    params = {"response_format": "json"}
+    if entry.get("elm"):
+        params["elm"] = entry["elm"]
+    return f"{API}/law_data/{target}?{urllib.parse.urlencode(params)}"
 
 
 def fetch_json(url: str) -> dict:
@@ -47,10 +52,36 @@ def fetch_json(url: str) -> dict:
         return json.load(res)
 
 
+_FULL_CACHE: dict[str, dict] = {}
+
+
+def find_suppl_article(full: dict, suppl: dict) -> dict:
+    def walk(n):
+        if isinstance(n, dict):
+            if n.get("tag") == "SupplProvision":
+                yield n
+                return
+            for c in n.get("children", []):
+                yield from walk(c)
+    for sp in walk(full["law_full_text"]):
+        if sp.get("attr", {}).get("AmendLawNum") == suppl["amend_law_num"]:
+            for a in sp.get("children", []):
+                if isinstance(a, dict) and a.get("tag") == "Article" and a["attr"].get("Num") == suppl["article"]:
+                    return a
+    raise SystemExit(f"附則が見つからない: {suppl}")
+
+
 def load(entry: dict, fixtures: Path | None) -> dict:
     if fixtures:
         return json.loads((fixtures / f"{entry['file']}.json").read_text(encoding="utf-8"))
-    return fetch_json(api_url(entry))
+    if not entry.get("suppl"):
+        return fetch_json(api_url(entry))
+    key = entry.get("revision_id") or entry["law_id"]
+    if key not in _FULL_CACHE:
+        _FULL_CACHE[key] = fetch_json(api_url({**entry, "elm": None}))
+    full = _FULL_CACHE[key]
+    return {"law_info": full["law_info"], "revision_info": full["revision_info"],
+            "law_full_text": find_suppl_article(full, entry["suppl"])}
 
 
 # ---------------------------------------------------------------- 描画
@@ -108,7 +139,26 @@ def render_paragraph(node: dict, lines: list[str], article_title: str | None) ->
             warn(f"未対応の要素 {c.get('tag')} を読み飛ばしました")
 
 
-def render(full_text: dict) -> str:
+def only_items(article: dict, items: list[str]) -> dict:
+    """第1項の柱書と、指定した号だけを残した条を作る（附則の施行期日の条など、長い条の一部を引くため）。"""
+    out = {**article, "children": []}
+    first = True
+    for c in article.get("children", []):
+        if isinstance(c, dict) and c.get("tag") == "Paragraph":
+            if not first:
+                continue
+            first = False
+            kept = [x for x in c["children"] if not (isinstance(x, dict) and x.get("tag") == "Item")
+                    or x["attr"].get("Num") in items]
+            out["children"].append({**c, "children": kept})
+        else:
+            out["children"].append(c)
+    return out
+
+
+def render(full_text: dict, items: list[str] | None = None) -> str:
+    if items:
+        full_text = only_items(full_text, items)
     lines: list[str] = []
     tag = full_text.get("tag")
     if tag == "Article":
@@ -125,6 +175,8 @@ def render(full_text: dict) -> str:
                 title = None
     elif tag == "Paragraph":
         render_paragraph(full_text, lines, None)
+    elif tag in LEVELS:
+        render_item(full_text, lines)
     else:
         raise SystemExit(f"未対応の最上位要素: {tag}")
     return "\n".join(lines)
@@ -152,7 +204,7 @@ def source_markdown(entry: dict, data: dict, text: str, retrieved: str) -> str:
         "type: Statute Provision",
         f"title: {yaml_str(title)}",
         f"description: {yaml_str(desc)}",
-        f"resource: {yaml_str(api_url({**entry, 'revision_id': info['law_revision_id']}))}",
+        f"resource: {yaml_str(api_url({**entry, 'revision_id': info['law_revision_id'], 'elm': None if entry.get('suppl') else entry.get('elm')}))}",
         f"tags: [{tags}]",
         f"generated: {{ by: \"process:egov-regen\", at: {yaml_str(retrieved)} }}",
         f"x-jptax-law-id: {yaml_str(law['law_id'])}",
@@ -161,12 +213,17 @@ def source_markdown(entry: dict, data: dict, text: str, retrieved: str) -> str:
         f"x-jptax-revision-status: {yaml_str(info['current_revision_status'])}",
         f"x-jptax-amendment-enforcement-date: {yaml_str(info['amendment_enforcement_date'] or '')}",
         f"x-jptax-amendment-law-num: {yaml_str(info['amendment_law_num'] or '')}",
-        f"x-jptax-elm: {yaml_str(entry['elm'])}",
+        *( [f"x-jptax-suppl-amend-law-num: {yaml_str(entry['suppl']['amend_law_num'])}",
+             f"x-jptax-suppl-article: {yaml_str(entry['suppl']['article'])}"]
+           + ([f"x-jptax-suppl-items: [{', '.join(yaml_str(i) for i in entry['suppl']['items'])}]"] if entry['suppl'].get('items') else [])
+           if entry.get("suppl") else [f"x-jptax-elm: {yaml_str(entry['elm'])}"] ),
         "---",
         "",
         "# 条文",
         "",
     ]
+    if entry.get("suppl", {}).get("items"):
+        lines += [f"第1項の柱書と、第{'・'.join(entry['suppl']['items'])}号だけを抜き出しています（ほかの号はこの写しにありません）。", ""]
     if entry.get("caption_note"):
         lines += [f"見出し「{entry['caption']}」について: {entry['caption_note']}", ""]
     lines += [FENCE_OPEN, text, FENCE_CLOSE, ""]
@@ -205,7 +262,7 @@ def cmd_sync(write: bool, fixtures: Path | None) -> int:
     for entry in entries:
         path = ROOT / "sources" / f"{entry['file']}.md"
         data = load(entry, fixtures)
-        text = render(data["law_full_text"])
+        text = render(data["law_full_text"], (entry.get("suppl") or {}).get("items"))
         old = path.read_text(encoding="utf-8") if path.exists() else ""
         old_text = extract_text(old)
         old_rev = extract_revision(old)

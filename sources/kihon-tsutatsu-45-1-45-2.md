@@ -6,6 +6,7 @@ resource: "https://www.nta.go.jp/law/tsutatsu/kihon/shotoku/07/01.htm"
 tags: ["通達", "家事関連費", "按分"]
 generated: { by: "process:manual-copy", at: "2026-12-19" }
 x-jptax-issuer: "国税庁"
+x-jptax-circular-ids: ["45－1", "45－2"]
 ---
 
 # 通達
@@ -19,4 +20,4 @@ x-jptax-issuer: "国税庁"
 
 # 注意
 
-通達は e-Gov 法令API の対象外なので、`tools/regen.py` では照合されません。国税庁のページを開いて手で確かめてください。
+通達は e-Gov 法令API の対象外です。`tools/check_circulars.py` で国税庁のページと照合できます。

@@ -45,7 +45,7 @@ sources:
 | `tokurei_used_this_year` | その年に中小特例で既に経費にした取得価額の合計（円） |
 | `business_months_this_year` | 業務を始めた年・やめた年の営業月数（1〜12、既定12） |
 
-結果は `options`（使える処理の一覧。各項目に `method`、`mandatory`、`cite`）と `notes`（未確認点や限度超過の説明）です。
+結果は `options`（使える処理の一覧。各項目に `method`、`mandatory`、`cite`）と `notes`（限度超過などの説明）です。中小特例は取得日で新旧の基準（2026-04-01以後は40万円・400人、それより前は30万円・500人）を使い分け、`price_limit` に使った基準額を返します。
 
 # 例
 

@@ -34,6 +34,13 @@ class ShoriKubun(unittest.TestCase):
         self.assertEqual(methods({**self.base, "acquisition_cost": 50_000, "lent_not_main_business": True}), ["normal"])
     def test_after_sunset(self):
         self.assertEqual(methods({**self.base, "acquired_on": "2029-04-01", "acquisition_cost": 300_000}), ["normal"])
+    def test_old_rule_300k_limit(self):  # 2026-03-31以前の取得は旧条文（30万円未満）
+        old = {**self.base, "acquired_on": "2026-03-31"}
+        self.assertEqual(methods({**old, "acquisition_cost": 299_999}), ["chusho_tokurei", "normal"])
+        self.assertEqual(methods({**old, "acquisition_cost": 300_000}), ["normal"])
+    def test_old_rule_500_employees(self):
+        self.assertIn("chusho_tokurei", methods({**self.base, "acquired_on": "2025-06-01", "employees": 450, "acquisition_cost": 250_000}))
+        self.assertNotIn("chusho_tokurei", methods({**self.base, "acquired_on": "2026-06-01", "employees": 450, "acquisition_cost": 250_000}))
 
 class Teigakuho(unittest.TestCase):
     def r(self, **p):
@@ -49,6 +56,34 @@ class Teigakuho(unittest.TestCase):
     def test_business_ratio(self):
         self.assertEqual(self.r(acquisition_cost=300_000, rate="0.250", business_ratio="0.6")["expense"], 45_000)
 
+    def test_useful_life_lookup(self):
+        x = self.r(acquisition_cost=300_000, useful_life=4, months_in_service=4)
+        self.assertEqual((x["rate"], x["depreciation"]), ("0.250", 25_000))
+
+class AoiroKojo(unittest.TestCase):
+    def r(self, **p):
+        base = {"blue_return": True, "has_jigyo": True, "double_entry": True, "income_fudosan_jigyo": 5_000_000}
+        return runner.execute("aoiro_kojo", {**base, **p})["result"]
+    def test_2026_tiers(self):
+        self.assertEqual(self.r(tax_year=2026, etax_on_time=True)["amount"], 650_000)
+        self.assertEqual(self.r(tax_year=2026, bs_pl_attached=True, filed_on_time=True, yuryo_denshi_choubo=True)["amount"], 650_000)
+        self.assertEqual(self.r(tax_year=2026, bs_pl_attached=True, filed_on_time=True)["amount"], 550_000)
+        self.assertEqual(self.r(tax_year=2026, bs_pl_attached=True)["amount"], 100_000)
+        self.assertEqual(self.r(tax_year=2026, etax_on_time=True, cash_basis_67=True)["amount"], 100_000)
+    def test_2027_tiers(self):
+        self.assertEqual(self.r(tax_year=2027, etax_on_time=True, books_electronic=True, yuryo_denshi_choubo=True)["amount"], 750_000)
+        self.assertEqual(self.r(tax_year=2027, etax_on_time=True, books_electronic=True, denshi_torihiki_measures=True)["amount"], 750_000)
+        self.assertEqual(self.r(tax_year=2027, etax_on_time=True, yuryo_denshi_choubo=True)["amount"], 650_000)
+        self.assertEqual(self.r(tax_year=2027, bs_pl_attached=True, filed_on_time=True)["amount"], 100_000)
+    def test_2027_over_10m_loses_10man(self):
+        self.assertEqual(self.r(tax_year=2027, prior2_gross_revenue_jigyo=10_000_001)["amount"], 0)
+        self.assertEqual(self.r(tax_year=2027, prior2_gross_revenue_jigyo=10_000_000)["amount"], 100_000)
+        self.assertEqual(self.r(tax_year=2027, prior2_gross_revenue_jigyo=20_000_000, cash_basis_67=True)["amount"], 100_000)
+    def test_capped_by_income(self):
+        self.assertEqual(self.r(tax_year=2026, etax_on_time=True, income_fudosan_jigyo=300_000)["amount"], 300_000)
+    def test_not_blue(self):
+        self.assertEqual(self.r(tax_year=2026, blue_return=False)["amount"], 0)
+
 class Attester(unittest.TestCase):
     def test_ok_and_tampered(self):
         rc = runner.execute("teigakuho", {"acquisition_cost": 300_000, "rate": "0.250"})
@@ -58,6 +93,13 @@ class Attester(unittest.TestCase):
         rc2 = runner.execute("teigakuho", {"acquisition_cost": 300_000, "rate": "0.250"})
         rc2["code_sha256"] = "0" * 64
         self.assertFalse(recompute.attest(rc2)["ok"])
+    def test_data_hash(self):
+        rc = runner.execute("teigakuho", {"acquisition_cost": 300_000, "useful_life": 4})
+        self.assertTrue(recompute.attest(rc)["ok"])
+        rc["data_sha256"] = {k: "0" * 64 for k in rc["data_sha256"]}
+        self.assertFalse(recompute.attest(rc)["ok"])
+        rc.pop("data_sha256")
+        self.assertFalse(recompute.attest(rc)["ok"])
 
 if __name__ == "__main__":
     unittest.main()
