@@ -41,6 +41,7 @@
 * [第62条（親族の労務に従事した期間等の記帳）](shotokuzeiho-shikokisoku-62.md)
 * [第63条第1項（帳簿書類の整理保存）](shotokuzeiho-shikokisoku-63-1.md)
 * [第63条第2項（帳簿書類の整理保存（小規模な人の書類））](shotokuzeiho-shikokisoku-63-2.md)
+* [第63条第4項（帳簿書類の整理保存（起算日））](shotokuzeiho-shikokisoku-63-4.md)
 * [第64条（帳簿書類の記載事項等の省略又は変更）](shotokuzeiho-shikokisoku-64.md)
 * [第65条（青色申告書に添付すべき書類）](shotokuzeiho-shikokisoku-65.md)
 
@@ -99,6 +100,12 @@
 # 告示
 
 * [国税庁告示第2号（令和7年3月31日）電子帳簿保存法施行規則5条5項1号の国税庁長官の定める基準](nta-kokuji-r7-2.md)
+* [昭和42年大蔵省告示第112号（青色申告者の簡易な記録の方法と記載事項、取引に関する事項、科目）](zaimusho-kokuji-s42-112.md)
+
+# 国税庁の案内（法令・通達ではない）
+
+* [国税庁「令和6年分 青色申告の決算の手引き（一般用）」家事関連費のあん分](nta-kessan-tebiki-r6.md)
+* [国税庁タックスアンサー No.2100 減価償却のあらまし（注3）](nta-taxanswer-2100.md)
 
 # その他
 

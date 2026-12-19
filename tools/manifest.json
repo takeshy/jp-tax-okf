@@ -685,6 +685,18 @@
         "記帳",
         "保存"
       ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-63-4",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_63-Paragraph_4",
+      "label": "第63条第4項",
+      "caption": "帳簿書類の整理保存（起算日）",
+      "tags": [
+        "青色申告",
+        "記帳",
+        "保存"
+      ]
     }
   ]
 }

@@ -17,7 +17,7 @@ LAWS = [
     ("332AC0000000026", "租税特別措置法"), ("332CO0000000043", "租税特別措置法施行令"), ("332M50000040015", "租税特別措置法施行規則"),
     ("410M50000040043", "電子帳簿保存法施行規則"), ("337AC0000000066", "国税通則法"), ("337CO0000000135", "国税通則法施行令"),
 ]
-OTHERS = [("Tax Circular", "通達"), ("Public Notice", "告示"), ("Government Publication", "その他")]
+OTHERS = [("Tax Circular", "通達"), ("Public Notice", "告示"), ("NTA Guidance", "国税庁の案内（法令・通達ではない）"), ("Government Publication", "その他")]
 
 
 def key(e: dict):

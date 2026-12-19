@@ -47,18 +47,24 @@ class RenderTest(unittest.TestCase):
         self.assertEqual([x["耐用年数"] for x in soft], [3, 5])
 
 class CircularTest(unittest.TestCase):
-    """html/ は 2026-12-19 に国税庁と衆議院から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし。大きいものは .html.gz）。"""
+    """html/ は 2026-12-19 に国税庁・衆議院・財務省から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし。大きいものは .html.gz、PDF は .pdf。決算の手引きの PDF は3ページ目だけ）。"""
     def page(self, name):
         import check_circulars as cc
         return cc.decode(cc.saved_page(HERE / "html", name))
 
     def test_saved_pages(self):
-        import check_circulars as cc
+        import check_circulars as cc, shutil
+        if not shutil.which("pdftotext"):
+            self.skipTest("pdftotext がない")
         found = [p.stem for p, _, _ in cc.circulars()]
         self.assertIn("nta-kokuji-r7-2", found)  # 告示（Public Notice）も照合の対象
         self.assertIn("sochiho-fusoku-r8-12-33", found)  # 衆議院のページから写した附則も対象
-        for path, url, text in cc.circulars():
-            self.assertIn(cc.squash(text), cc.page_text(self.page(path.stem)), path.stem)
+        self.assertIn("zaimusho-kokuji-s42-112", found)  # 財務省の告示の PDF も対象
+        self.assertIn("nta-kessan-tebiki-r6", found)     # 国税庁の案内（NTA Guidance）も対象
+        for path, url, _ in cc.circulars():
+            body = cc.body_text(cc.saved_page(HERE / "html", path.stem))
+            for block in cc.text_blocks(path.read_text(encoding="utf-8")):
+                self.assertIn(cc.squash(block), body, path.stem)
         html = self.page("kihon-tsutatsu-45-1-45-2").replace("50％を超える", "50％以上の")
         self.assertNotIn(cc.squash("50％を超える"), cc.page_text(html))
 

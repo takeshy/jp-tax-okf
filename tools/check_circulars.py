@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """e-Gov 以外の公式ページから写した本文を、そのページと照合する。
 
-対象は sources/ の type: Tax Circular / Public Notice（国税庁のページ）と、
+ページは HTML か PDF（PDF は pdftotext -raw で読む）。写しの ```text の塊はどれも
+ページにそのまま含まれていなければならない。
+対象は sources/ の type: Tax Circular / Public Notice / NTA Guidance（国税庁などのページ）と、
 frontmatter に x-jptax-page-check: true がある写し（例 衆議院のページの改正法附則）。
 
   python3 tools/check_circulars.py                 # 国税庁のページを取って照合（書き換えない）
@@ -11,7 +13,7 @@ frontmatter に x-jptax-page-check: true がある写し（例 衆議院のペ�
 写しの本文も同じように空白を取り除き、その全体がページの本文にそのまま含まれていれば OK。
 標準ライブラリのみ。
 """
-import argparse, gzip, re, sys, urllib.request
+import argparse, gzip, re, subprocess, sys, tempfile, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -65,28 +67,58 @@ def decode(raw: bytes, header_charset: str | None = None) -> str:
     return raw.decode(charset, errors="replace")
 
 
-def fetch(url: str) -> str:
+def fetch_raw(url: str) -> tuple[bytes, str | None]:
     req = urllib.request.Request(url, headers={"User-Agent": "tax-okf-check/0.1"})
     with urllib.request.urlopen(req, timeout=60) as res:
-        return decode(res.read(), res.headers.get_content_charset())
+        return res.read(), res.headers.get_content_charset()
+
+
+def fetch(url: str) -> str:
+    raw, charset = fetch_raw(url)
+    return decode(raw, charset)
+
+
+def pdf_text(raw: bytes) -> str:
+    """PDF の文字を pdftotext -raw で読み出し、空白を除く（縦書きの PDF は1字ずつ改行で出る）。"""
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / "page.pdf"
+        src.write_bytes(raw)
+        out = subprocess.run(["pdftotext", "-raw", str(src), "-"], check=True, capture_output=True).stdout
+    return squash(out.decode("utf-8"))
+
+
+def body_text(raw: bytes, charset: str | None = None) -> str:
+    """ページ（HTML か PDF）の本文を、空白を除いた文字列にする。"""
+    if raw[:5] == b"%PDF-":
+        return pdf_text(raw)
+    return page_text(decode(raw, charset))
 
 
 def saved_page(directory: Path, stem: str) -> bytes:
-    """保存したページを読む。大きなページは gzip で <stem>.html.gz として置ける。"""
+    """保存したページを読む。<stem>.html、大きなページは <stem>.html.gz、PDF は <stem>.pdf。"""
     gz = directory / f"{stem}.html.gz"
     if gz.exists():
         return gzip.decompress(gz.read_bytes())
+    pdf = directory / f"{stem}.pdf"
+    if pdf.exists():
+        return pdf.read_bytes()
     return (directory / f"{stem}.html").read_bytes()
+
+
+def text_blocks(md: str) -> list[str]:
+    """写しの中の ```text の塊をすべて返す（どれもページにそのまま含まれていなければならない）。"""
+    return [b.strip("\n") for b in re.findall(r"```text\n(.*?)\n```", md, re.S)]
 
 
 def circulars():
     for p in sorted(SOURCES.glob("*.md")):
         md = p.read_text(encoding="utf-8")
         if ("\ntype: Tax Circular\n" not in md and "\ntype: Public Notice\n" not in md
+                and "\ntype: NTA Guidance\n" not in md
                 and "\nx-jptax-page-check: true\n" not in md):
             continue
         url = re.search(r'^resource:\s*"?([^"\n]+)"?', md, re.M).group(1)
-        yield p, url, regen.extract_text(md) or ""
+        yield p, url, "\n".join(text_blocks(md))
 
 
 def main() -> int:
@@ -94,16 +126,18 @@ def main() -> int:
     ap.add_argument("--html", type=Path, help="取得済み HTML のディレクトリ（<写しのファイル名>.html か .html.gz）")
     a = ap.parse_args()
     status = 0
-    for path, url, text in circulars():
-        html = decode(saved_page(a.html, path.stem)) if a.html else fetch(url)
-        ok = squash(text) in page_text(html)
+    for path, url, _ in circulars():
+        body = body_text(saved_page(a.html, path.stem)) if a.html else body_text(*fetch_raw(url))
+        blocks = text_blocks(path.read_text(encoding="utf-8"))
+        missing = [b for b in blocks if squash(b) not in body]
+        ok = bool(blocks) and not missing
         print(("OK  " if ok else "DIFF") + f" {path.stem}  {url}")
         if not ok:
             status = 1
-            body = page_text(html)
-            for line in text.splitlines():
-                if squash(line) and squash(line) not in body:
-                    print(f"    ページに見つからない行: {line[:80]}")
+            for b in missing:
+                for line in b.splitlines():
+                    if squash(line) and squash(line) not in body:
+                        print(f"    ページに見つからない行: {line[:80]}")
     return status
 
 
