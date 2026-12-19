@@ -131,4 +131,6 @@ python3 tools/build_index.py --check                            # sources/index.
 
 ## ライセンス
 
-`index.md` の `license: CC-BY-4.0` は仮に置いたものです。公開するときに決めてください。
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（クリエイティブ・コモンズ 表示 4.0 国際）です。全文は [LICENSE](LICENSE) と [法的条項](https://creativecommons.org/licenses/by/4.0/legalcode) にあります。クレジット（takeshy / jp-tax-okf）とライセンスへのリンクを示し、変更したならその旨を書けば、商用を含めて共有・改変できます。
+
+`sources/` の条文・告示・通達の本文は、著作権法13条により著作権の対象になりません。ライセンスが及ぶのは、このバンドル自身の部分（概念、計算、ツール、データの構造、説明）です。財務省の資料の抜粋は、出典を示した引用です。
