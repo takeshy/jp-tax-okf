@@ -91,15 +91,6 @@ python3 references/attesters/recompute.py < receipt.json   # {"ok": true}
 
 計算は OKF の Attested Computation です。利用側（エージェントや会計ソフト）はパラメータの値だけを渡し、コードは書き換えません。受領証の `code_sha256` と計算し直した結果を `recompute.py` が照らし合わせるので、別のコードで出した値は通りません。
 
-## obsidian-accounting から使う場合の案
-
-- **資産を登録するとき**: `shori_kubun` を呼び、使える処理（少額・一括・中小特例・通常償却）と、それぞれの `cite`（条文の写し）を表示する。
-- **仕訳を入れるとき**: 所得税・住民税・罰金など [必要経費にならないもの](concepts/hitsuyo-keihi.md) を経費科目に入れようとしたら警告し、根拠の条文を示す。
-- **家事按分**: 按分比率と根拠の記録を一緒に保存する（[家事関連費](concepts/kaji-kanrenhi.md)の令96条・通達45-2）。
-- **決算のとき**: 記帳方式・BS/PL の作成・e-Tax の有無から、青色申告特別控除の段を出す。2027年施行版も並べて、e-Tax 対応の必要性を示す。
-
-obsidian-accounting のコードはこの見本の作成では読んでいないので、組み込み方はコードに合わせて決めてください。
-
 ## 概念を足す
 
 1. `tools/manifest.json` に条・項を足し、`python3 tools/regen.py --write` で `sources/` に写しを作る（項単位で取ると見出しが付かないので `caption` を書く）。
