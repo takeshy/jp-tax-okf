@@ -1,0 +1,196 @@
+{
+  "sources": [
+    {
+      "file": "shotokuzeiho-37",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_37",
+      "label": "第37条",
+      "caption": "必要経費",
+      "tags": [
+        "必要経費"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-45-1",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_45-Paragraph_1",
+      "label": "第45条第1項",
+      "caption": "家事関連費等の必要経費不算入等",
+      "tags": [
+        "必要経費",
+        "家事関連費",
+        "租税公課"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-49-1",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_49-Paragraph_1",
+      "label": "第49条第1項",
+      "caption": "減価償却資産の償却費の計算及びその償却の方法",
+      "tags": [
+        "減価償却"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-143",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_143",
+      "label": "第143条",
+      "caption": "青色申告",
+      "tags": [
+        "青色申告"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-144",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_144",
+      "label": "第144条",
+      "caption": "青色申告の承認の申請",
+      "tags": [
+        "青色申告",
+        "期限"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-96",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_96",
+      "label": "第96条",
+      "caption": "家事関連費",
+      "tags": [
+        "家事関連費",
+        "按分"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-120-2-1",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_120_2-Paragraph_1",
+      "label": "第120条の2第1項",
+      "caption": "減価償却資産の償却の方法",
+      "tags": [
+        "減価償却",
+        "定額法"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-125",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_125",
+      "label": "第125条",
+      "caption": "減価償却資産の法定償却方法",
+      "tags": [
+        "減価償却",
+        "法定償却方法"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-132-1",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_132-Paragraph_1",
+      "label": "第132条第1項",
+      "caption": "年の中途で業務の用に供した減価償却資産等の償却費の特例",
+      "tags": [
+        "減価償却",
+        "月割"
+      ],
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。"
+    },
+    {
+      "file": "shotokuzeiho-shikorei-132-2",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_132-Paragraph_2",
+      "label": "第132条第2項",
+      "caption": "月数の計算",
+      "tags": [
+        "減価償却",
+        "月割"
+      ],
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。"
+    },
+    {
+      "file": "shotokuzeiho-shikorei-134-1",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_134-Paragraph_1",
+      "label": "第134条第1項",
+      "caption": "減価償却資産の償却累積額による償却費の特例",
+      "tags": [
+        "減価償却",
+        "償却可能限度額"
+      ],
+      "caption_note": "見出しは条文から取得していない（項単位で取得したため）。内容から付けた仮の見出し。"
+    },
+    {
+      "file": "shotokuzeiho-shikorei-138",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_138",
+      "label": "第138条",
+      "caption": "少額の減価償却資産の取得価額の必要経費算入",
+      "tags": [
+        "減価償却",
+        "少額減価償却資産"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-139",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_139",
+      "label": "第139条",
+      "caption": "一括償却資産の必要経費算入",
+      "tags": [
+        "減価償却",
+        "一括償却資産"
+      ]
+    },
+    {
+      "file": "sochiho-25-2",
+      "law_id": "332AC0000000026",
+      "elm": "MainProvision-Article_25_2",
+      "label": "第25条の2",
+      "caption": "青色申告特別控除",
+      "tags": [
+        "青色申告",
+        "青色申告特別控除"
+      ]
+    },
+    {
+      "file": "sochiho-25-2-r20270101",
+      "law_id": "332AC0000000026",
+      "elm": "MainProvision-Article_25_2",
+      "label": "第25条の2（2027-01-01施行版）",
+      "caption": "青色申告特別控除",
+      "tags": [
+        "青色申告",
+        "青色申告特別控除",
+        "改正"
+      ],
+      "revision_id": "332AC0000000026_20270101_508AC0000000012"
+    },
+    {
+      "file": "sochiho-28-2",
+      "law_id": "332AC0000000026",
+      "elm": "MainProvision-Article_28_2",
+      "label": "第28条の2",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例",
+      "tags": [
+        "減価償却",
+        "少額減価償却資産",
+        "中小事業者"
+      ]
+    },
+    {
+      "file": "sochiho-shikorei-18-5",
+      "law_id": "332CO0000000043",
+      "elm": "MainProvision-Article_18_5",
+      "label": "第18条の5",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例",
+      "tags": [
+        "減価償却",
+        "少額減価償却資産",
+        "中小事業者"
+      ]
+    }
+  ]
+}
