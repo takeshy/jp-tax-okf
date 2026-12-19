@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""通達の写し（sources/ の type: Tax Circular）を、国税庁のページの本文と照合する。
+"""通達・告示の写し（sources/ の type: Tax Circular / Public Notice）を、国税庁のページの本文と照合する。
 
   python3 tools/check_circulars.py                 # 国税庁のページを取って照合（書き換えない）
   python3 tools/check_circulars.py --html DIR      # ネットに出ず、DIR/<ファイル名>.html と照合
@@ -71,7 +71,7 @@ def fetch(url: str) -> str:
 def circulars():
     for p in sorted(SOURCES.glob("*.md")):
         md = p.read_text(encoding="utf-8")
-        if "\ntype: Tax Circular\n" not in md:
+        if "\ntype: Tax Circular\n" not in md and "\ntype: Public Notice\n" not in md:
             continue
         url = re.search(r'^resource:\s*"?([^"\n]+)"?', md, re.M).group(1)
         yield p, url, regen.extract_text(md) or ""

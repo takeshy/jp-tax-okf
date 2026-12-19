@@ -10,15 +10,16 @@ from datetime import date
 SHOGAKU_LIMIT = 100_000          # 所得税法施行令138条1項
 IKKATSU_LIMIT = 200_000          # 所得税法施行令139条1項
 TOKUREI_YEAR_CAP = 3_000_000     # 租税特別措置法28条の2第1項
-TOKUREI_FROM = date(2006, 4, 1)  # 同上
 REFORM_DATE = date(2026, 4, 1)   # 令和八年法律第十二号の施行日（附則1条）
 
 # 取得日が REFORM_DATE より前: 旧条文（附則35条・政令附則9条により従前の例）
-TOKUREI_OLD = {"limit": 300_000, "employees": 500, "until": date(2026, 3, 31),
+# 旧条文（2026-01-01施行版）の従業員500人以下の基準は 2020-04-01施行版の政令から続く。
+# それより前の取得日は、このバンドルが取り込んだ条文の範囲外として特例を判定しない。
+TOKUREI_OLD = {"limit": 300_000, "employees": 500, "from": date(2020, 4, 1), "until": date(2026, 3, 31),
                "cite": ["/sources/sochiho-28-2-r20260101.md", "/sources/sochiho-shikorei-18-5-r20260101.md",
                         "/sources/sochiho-fusoku-r8-12-35.md", "/sources/sochiho-shikorei-fusoku-r8-98-9.md"]}
 # 取得日が REFORM_DATE 以後: 現行条文
-TOKUREI_NEW = {"limit": 400_000, "employees": 400, "until": date(2029, 3, 31),
+TOKUREI_NEW = {"limit": 400_000, "employees": 400, "from": REFORM_DATE, "until": date(2029, 3, 31),
                "cite": ["/sources/sochiho-28-2.md", "/sources/sochiho-shikorei-18-5.md",
                         "/sources/sochiho-fusoku-r8-12-35.md"]}
 
@@ -63,7 +64,7 @@ def run(params: dict) -> dict:
     rule = TOKUREI_OLD if acquired < REFORM_DATE else TOKUREI_NEW
     sme = (
         blue and employees is not None and int(employees) <= rule["employees"]
-        and TOKUREI_FROM <= acquired <= rule["until"]
+        and rule["from"] <= acquired <= rule["until"]
         and SHOGAKU_LIMIT <= cost < rule["limit"] and not lent
     )
     if sme:
@@ -79,8 +80,12 @@ def run(params: dict) -> dict:
             })
         else:
             notes.append(f"中小特例はその年の限度 {cap} 円を超えるため使えない（使用済み {used} 円）。")
+
+    if blue and SHOGAKU_LIMIT <= cost < rule["limit"] and not lent:
         if employees is None:
-            notes.append("従業員数が未入力。")
+            notes.append("従業員数が未入力のため、中小特例は判定していない。")
+        if acquired < TOKUREI_OLD["from"]:
+            notes.append("2020-04-01より前の取得は、取り込んだ条文の範囲外のため中小特例を判定していない。")
 
     options.append({
         "method": "normal",

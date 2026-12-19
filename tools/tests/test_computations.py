@@ -41,6 +41,14 @@ class ShoriKubun(unittest.TestCase):
     def test_old_rule_500_employees(self):
         self.assertIn("chusho_tokurei", methods({**self.base, "acquired_on": "2025-06-01", "employees": 450, "acquisition_cost": 250_000}))
         self.assertNotIn("chusho_tokurei", methods({**self.base, "acquired_on": "2026-06-01", "employees": 450, "acquisition_cost": 250_000}))
+    def test_before_2020_04_not_judged(self):  # 2020-03-31以前の取得は取り込んだ条文の範囲外
+        r = runner.execute("shori_kubun", {**self.base, "acquired_on": "2020-03-31", "acquisition_cost": 250_000})["result"]
+        self.assertNotIn("chusho_tokurei", [o["method"] for o in r["options"]])
+        self.assertTrue(any("2020-04-01" in n for n in r["notes"]))
+        self.assertIn("chusho_tokurei", methods({**self.base, "acquired_on": "2020-04-01", "acquisition_cost": 250_000}))
+    def test_missing_employees_note(self):
+        r = runner.execute("shori_kubun", {"acquired_on": "2026-06-01", "blue_return": True, "acquisition_cost": 250_000})["result"]
+        self.assertTrue(any("従業員数" in n for n in r["notes"]))
 
 class Teigakuho(unittest.TestCase):
     def r(self, **p):
@@ -59,6 +67,17 @@ class Teigakuho(unittest.TestCase):
     def test_useful_life_lookup(self):
         x = self.r(acquisition_cost=300_000, useful_life=4, months_in_service=4)
         self.assertEqual((x["rate"], x["depreciation"]), ("0.250", 25_000))
+    def test_asset_row_lookup(self):  # 別表第一の412行目はパーソナルコンピュータ（4年）
+        x = self.r(acquisition_cost=300_000, asset={"table": "別表第一", "row": 412}, months_in_service=4)
+        self.assertEqual((x["useful_life"], x["rate"], x["depreciation"]), (4, "0.250", 25_000))
+        self.assertIn("パーソナルコンピュータ", x["asset_row"]["細目"])
+    def test_asset_row_errors(self):
+        with self.assertRaises(ValueError):  # 3行目は見出しの行（耐用年数なし）
+            self.r(acquisition_cost=300_000, asset={"table": "別表第一", "row": 3})
+        with self.assertRaises(ValueError):  # 年数が表と違う
+            self.r(acquisition_cost=300_000, asset={"table": "別表第一", "row": 412}, useful_life=5)
+        with self.assertRaises(ValueError):
+            self.r(acquisition_cost=300_000, asset={"table": "別表第九", "row": 1})
 
 class AoiroKojo(unittest.TestCase):
     def r(self, **p):

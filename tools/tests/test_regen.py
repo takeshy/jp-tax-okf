@@ -32,6 +32,20 @@ class RenderTest(unittest.TestCase):
         self.assertEqual((table["2"], table["4"], table["10"], table["100"]), ("0.500", "0.250", "0.100", "0.010"))
         self.assertEqual(len(table), 99)
 
+    def test_useful_life_tables(self):
+        import json, rates
+        d = json.loads(rates.LIFE_OUT.read_text(encoding="utf-8"))
+        counts = {k: len(t["rows"]) for k, t in d["tables"].items()}
+        self.assertEqual(counts, {"別表第一": 492, "別表第二": 118, "別表第三": 18, "別表第四": 44, "別表第五": 2, "別表第六": 8})
+        rows = d["tables"]["別表第一"]["rows"]
+        pc = rows[411]
+        self.assertEqual((pc["行"], pc["種類"], pc["耐用年数"]), (412, "器具及び備品", 4))
+        wood = [x for x in rows if x["構造又は用途"] == "木造又は合成樹脂造のもの" and x["細目"].startswith("店舗用、住宅用")]
+        self.assertEqual([x["耐用年数"] for x in wood], [22])
+        self.assertIsNone(rows[2]["耐用年数"])  # 見出しの行
+        soft = [x for x in d["tables"]["別表第三"]["rows"] if x["種類"] == "ソフトウエア"]
+        self.assertEqual([x["耐用年数"] for x in soft], [3, 5])
+
 class CircularTest(unittest.TestCase):
     """html/ は 2026-12-19 に国税庁から保存した実際のページ（Shift_JIS 宣言、charset ヘッダなし）。"""
     def page(self, name):
@@ -40,6 +54,8 @@ class CircularTest(unittest.TestCase):
 
     def test_saved_pages(self):
         import check_circulars as cc
+        found = [p.stem for p, _, _ in cc.circulars()]
+        self.assertIn("nta-kokuji-r7-2", found)  # 告示（Public Notice）も照合の対象
         for path, url, text in cc.circulars():
             self.assertIn(cc.squash(text), cc.page_text(self.page(path.stem)), path.stem)
         html = self.page("kihon-tsutatsu-45-1-45-2").replace("50％を超える", "50％以上の")

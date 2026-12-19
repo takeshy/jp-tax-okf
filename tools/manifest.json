@@ -439,6 +439,252 @@
         "中小事業者",
         "定義"
       ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-97",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_97",
+      "label": "第97条",
+      "caption": "必要経費に算入される利子税の計算",
+      "tags": [
+        "必要経費",
+        "租税公課"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-126-1",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_126-Paragraph_1",
+      "label": "第126条第1項",
+      "caption": "減価償却資産の取得価額",
+      "tags": [
+        "減価償却",
+        "取得価額"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-181",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_181",
+      "label": "第181条",
+      "caption": "資本的支出",
+      "tags": [
+        "減価償却",
+        "使用可能期間"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-195",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_195",
+      "label": "第195条",
+      "caption": "小規模事業者の要件",
+      "tags": [
+        "青色申告",
+        "現金主義"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikorei-197",
+      "law_id": "340CO0000000096",
+      "elm": "MainProvision-Article_197",
+      "label": "第197条",
+      "caption": "収入及び費用の帰属時期の特例を受けるための手続等",
+      "tags": [
+        "青色申告",
+        "現金主義",
+        "期限"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-34-2",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_34_2",
+      "label": "第34条の2",
+      "caption": "少額の減価償却資産の主要な業務として行う貸付けの判定",
+      "tags": [
+        "減価償却",
+        "少額",
+        "貸付け"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-34-3",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_34_3",
+      "label": "第34条の3",
+      "caption": "一括償却資産の主要な業務として行う貸付けの判定",
+      "tags": [
+        "減価償却",
+        "一括償却",
+        "貸付け"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-58",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_58",
+      "label": "第58条",
+      "caption": "取引に関する帳簿及び記載事項",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-59",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_59",
+      "label": "第59条",
+      "caption": "仕訳帳及び総勘定元帳の記載方法",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-60",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_60",
+      "label": "第60条",
+      "caption": "決算",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-61",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_61",
+      "label": "第61条",
+      "caption": "貸借対照表及び損益計算書",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-62",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_62",
+      "label": "第62条",
+      "caption": "親族の労務に従事した期間等の記帳",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-64",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_64",
+      "label": "第64条",
+      "caption": "帳簿書類の記載事項等の省略又は変更",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-65",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_65",
+      "label": "第65条",
+      "caption": "青色申告書に添付すべき書類",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "sochiho-kisoku-9-9",
+      "law_id": "332M50000040015",
+      "elm": "MainProvision-Article_9_9",
+      "label": "第9条の9",
+      "caption": "中小事業者の少額減価償却資産の取得価額の必要経費算入の特例",
+      "tags": [
+        "減価償却",
+        "中小特例",
+        "貸付け"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-150",
+      "law_id": "340AC0000000033",
+      "elm": "MainProvision-Article_150",
+      "label": "第150条",
+      "caption": "青色申告の承認の取消し",
+      "tags": [
+        "青色申告"
+      ]
+    },
+    {
+      "file": "kokuzei-tsusokuho-10-2",
+      "law_id": "337AC0000000066",
+      "elm": "MainProvision-Article_10-Paragraph_2",
+      "label": "第10条第2項",
+      "caption": "期間の計算及び期限の特例",
+      "tags": [
+        "期限"
+      ]
+    },
+    {
+      "file": "sochiho-25-2-r20220101",
+      "law_id": "332AC0000000026",
+      "elm": "MainProvision-Article_25_2",
+      "label": "第25条の2（2022-01-01施行版）",
+      "caption": "青色申告特別控除",
+      "tags": [
+        "青色申告",
+        "特別控除"
+      ],
+      "revision_id": "332AC0000000026_20220101_503AC0000000011"
+    },
+    {
+      "file": "kokuzei-tsusokuho-shikorei-2-2",
+      "law_id": "337CO0000000135",
+      "elm": "MainProvision-Article_2-Paragraph_2",
+      "label": "第2条第2項",
+      "caption": "期限の特例",
+      "tags": [
+        "期限"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-56",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_56",
+      "label": "第56条",
+      "caption": "青色申告者の備え付けるべき帳簿書類",
+      "tags": [
+        "青色申告",
+        "記帳"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-63-1",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_63-Paragraph_1",
+      "label": "第63条第1項",
+      "caption": "帳簿書類の整理保存",
+      "tags": [
+        "青色申告",
+        "記帳",
+        "保存"
+      ]
+    },
+    {
+      "file": "shotokuzeiho-shikokisoku-63-2",
+      "law_id": "340M50000040011",
+      "elm": "MainProvision-Article_63-Paragraph_2",
+      "label": "第63条第2項",
+      "caption": "帳簿書類の整理保存（小規模な人の書類）",
+      "tags": [
+        "青色申告",
+        "記帳",
+        "保存"
+      ]
     }
   ]
 }
