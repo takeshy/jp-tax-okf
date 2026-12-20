@@ -10,6 +10,6 @@
     "test": "node build.mjs --check"
   },
   "dependencies": {
-    "onto-ts": "0.6.0"
+    "onto-ts": "1.0.0"
   }
 }

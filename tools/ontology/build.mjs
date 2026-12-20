@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { evaluateOntologySuite, extractOntologyTests, ontologyDocument, validateOntology } from "onto-ts";
+import { DecisionForm, evaluateOntologySuite, extractOntologyTests, ontologyDocument, validateOntology } from "onto-ts";
 import { schema } from "./rules.mjs";
 import { examples } from "./examples.mjs";
 
@@ -77,11 +77,23 @@ Accounting では未確認の項目は未回答にしてください。対象期
   const cases = extractOntologyTests(note).map(block => JSON.parse(block));
   assert.deepEqual(cases, JSON.parse(JSON.stringify(facts)));
   assert.ok(cases.length);
-  const result = evaluateOntologySuite(parsed.schema, cases);
+  const result = evaluateOntologySuite(parsed.schema, cases, { coverage: true });
   assert.deepEqual(result.errors, []);
   assert.equal(result.passed, facts.reduce((n, f) => n + Object.keys(Object.values(f.expected)[0]).length, 0));
   assert.equal(result.failed, 0);
-  console.log(name, cases.length, "cases,", result.passed, "checks,", parsed.summary.sources, "sources");
+  // Accounting supplies answers to a DecisionForm, whereas the chat tools consume facts.
+  // Exercise both paths for every example, including unanswered questions and explicit false.
+  const form = new DecisionForm(parsed.schema, subject, { lang: "ja" });
+  for (const { individuals, expected } of cases) {
+    const [id, item] = Object.entries(individuals)[0];
+    const statuses = new Map(form.evaluate(item.values).concepts.map(c => [c.concept, c.status]));
+    for (const [concept, status] of Object.entries(expected[id])) {
+      assert.equal(statuses.get(concept), status, `${id}: ${concept}`);
+    }
+  }
+  const { conditions, mcdc } = result.coverage;
+  console.log(name, cases.length, "cases,", result.passed, "checks,", parsed.summary.sources, "sources,",
+    `conditions ${conditions.covered}/${conditions.total}, MC/DC ${mcdc.covered}/${mcdc.total}`);
   const file = new URL(name + ".md", output);
   if (writing) writeFileSync(file, note);
   else assert.equal(readFileSync(file, "utf8").replaceAll("\r\n", "\n"), note, "npm run build --prefix tools/ontology");

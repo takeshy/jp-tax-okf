@@ -16,7 +16,7 @@
 1. [Releases](https://github.com/takeshy/jp-tax-okf/releases/latest) の `jp-tax-okf-ontology.zip` を Vault のルートに展開します。分割版に対応した Accounting では、帳簿管理の「税務ルールを取り込む」でも同じ配置になります。
 2. `Knowledge/jp-tax-okf/ontologies/` には [減価償却・少額資産](ontologies/asset.md)、[必要経費](ontologies/expense.md)、[家事按分](ontologies/shared-expense.md)、[青色申告特別控除](ontologies/blue-return.md) の4つの定義が入ります。`Knowledge/jp-tax-okf/index.md` からは判定ノート、概念の解説、計算方法、出典を開けます。
 3. [Accounting](https://github.com/takeshy/obsidian-accounting) の「ルールで判定」から分野を選び、確認できた項目だけ回答します。「出典」から条文や通達を開けます。判定に AI や Python は不要です。
-4. Local LLM Hub・LLM Hub の「知識」→「＋」から判定ノートを選びます。OKF を有効にして参照先を既定の `Knowledge` にすると、「OKF」から「日本の所得税（個人事業）」の資料も選べます。「オントロジーをテスト」で事例を1件ずつ切り替えられます。
+4. Local LLM Hub・LLM Hub・Gemini Helper の「知識」→「＋」から判定ノートを選びます。OKF を有効にして参照先を既定の `Knowledge` にすると、「OKF」から「日本の所得税（個人事業）」の資料も選べます。「オントロジーをテスト」で事例を1件ずつ切り替えられます。
 
 例えば減価償却資産の取得価額を 150000 円、取得日を 2026-04-01 とし、リース・使用可能期間1年未満・主要業務以外の貸付け用をすべて「いいえ」、青色申告と年の限度内を「はい」にします。従業員数が空欄の間は改正後の中小特例が「未確定」、400 人なら「該当」、401 人なら「非該当」です。
 
@@ -38,7 +38,7 @@ npm ci --prefix tools/ontology --ignore-scripts
 python3 tools/package_ontology.py
 ```
 
-生成物は `dist/jp-tax-okf-ontology.zip` です。JSON-LD の検証、期待値の照合、バンドル検査とテストを通してから、判定定義と閲覧用の OKF（概念・計算の解説、出典、表データ、目次、履歴、ライセンス）を収録します。Python の計算プログラムは含みません。判定定義と例を変更するときは `tools/ontology/rules.mjs` と `examples.mjs` を編集し、`npm run build --prefix tools/ontology` で `ontologies/` 内の4ファイルを再生成します。条文の収録内容が変わった場合は、条件と期待値も見直してください。
+生成物は `dist/jp-tax-okf-ontology.zip` です。`onto-ts` 1.0.0 で JSON-LD を検証し、各事例を直接判定した結果と `DecisionForm` 経由の判定結果をそれぞれ期待値と照合します。バンドル検査とテストを通してから、判定定義と閲覧用の OKF（概念・計算の解説、出典、表データ、目次、履歴、ライセンス）を収録します。Python の計算プログラムは含みません。判定定義と例を変更するときは `tools/ontology/rules.mjs` と `examples.mjs` を編集し、`npm run build --prefix tools/ontology` で `ontologies/` 内の4ファイルを再生成します。条文の収録内容が変わった場合は、条件と期待値も見直してください。
 
 GitHub Actions は pull request、main への push、手動実行で ZIP を検査し、成果物に保存します。`ontology-v` で始まるタグの push 時だけ、そのタグの GitHub Release に検査した ZIP を添付します。
 
