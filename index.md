@@ -9,7 +9,7 @@ x-jptax-law-as-of: "e-Gov法令API v2 の現行版。施行前の改正版と改
 
 # 概念
 
-* [個人事業の所得税のオントロジー](ontology.md) - Accounting 用の判定定義と Local LLM Hub・LLM Hub 用のテスト。専門家未確認。
+* 個人事業の所得税のオントロジー（[減価償却・少額資産](ontologies/asset.md)、[必要経費](ontologies/expense.md)、[家事按分](ontologies/shared-expense.md)、[青色申告特別控除](ontologies/blue-return.md)） - Accounting 用の判定定義と Local LLM Hub・LLM Hub 用のテスト。専門家未確認。
 * [概念の一覧](concepts/) - 必要経費、家事関連費、減価償却、青色申告
 * [計算](computations/) - 決められた手順で値を出す計算（処理区分の判定、定額法の償却費、青色申告特別控除の段）
 

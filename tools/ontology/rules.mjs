@@ -28,8 +28,8 @@ function subject(name, label, fields) {
   }
   return (id, label, refs, ...conditions) => {
     for (const ref of refs) {
-      const resource = "/sources/" + ref + ".md";
-      const text = readFileSync(new URL("../.." + resource, import.meta.url), "utf8");
+      const resource = "Knowledge/jp-tax-okf/sources/" + ref + ".md";
+      const text = readFileSync(new URL("../../sources/" + ref + ".md", import.meta.url), "utf8");
       const title = JSON.parse(text.match(/^title: (".*")\r?$/m)?.[1] ?? "null");
       if (!title) throw Error("出典名を確認してください: " + ref);
       sources[ref] = { title, resource };

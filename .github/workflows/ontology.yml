@@ -50,4 +50,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" jp-tax-okf-ontology.zip \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "個人事業の所得税・判定用オントロジー $GITHUB_REF_NAME" \
-            --notes "jp-tax-okf-ontology.zip を Vault に展開し、Accounting の「OKF のルールで判定」で ontology.md を選択してください。専門家未確認の見本です。対象期間、判定の範囲、出典を利用前にご確認ください。"
+            --notes "jp-tax-okf-ontology.zip を Vault 直下に展開します。Knowledge/jp-tax-okf/ に閲覧用の OKF と4分野の判定ノート（ontologies/）が入ります。専門家未確認の見本です。利用前に対象期間と出典を確認してください。"
