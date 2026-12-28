@@ -13,9 +13,47 @@ stale_after: "2027-01-01"
 一般の業務費用について年末の債務確定と不算入項目を確認します。償却費・現金主義等の特例は対象外です。
 
 Accounting では未確認の項目は未回答にしてください。対象期間外の「非該当」は、この見本に適用するルールがないことを表します。金額や処理の有利不利は計算しません。
-出典は Vault の [OKF の目次](../index.md) から開けます。LLM Hub・Local LLM Hub の「オントロジーをテスト」では 4 件の例を切り替えて確認できます。
+出典は Vault の [OKF の目次](../index.md) から開けます。LLM Hub・Local LLM Hub の「オントロジーをテスト」では 7 件の例を切り替えて確認できます。
 
 <!-- tools/ontology から生成。変更は生成元へ。 -->
+
+## 判定例　必要経費の候補（償却費・特例を除く）
+
+年末までに債務が成立し、給付の原因となる事実も発生した費用です。残る確認事項は金額の算定です。
+
+| 年末までに金額を合理的に算定できたか | 判定 | テスト例 |
+|---|---|---|
+| 未回答 | 未確定 | `missingAmount` |
+| はい | 該当 | `fixed` |
+| いいえ | 非該当 | `notEstimable` |
+
+図は未回答の例（`missingAmount`）です。各条件から右端の判定へ矢印をたどってください。
+
+```mermaid
+graph LR
+  n1["必要経費の候補（償却費・特例を除く） · 未確定"]:::unknown
+  n2["その年の収入に直接必要な費用またはその年の業務上の費用か = はい · 成立"]:::entailed
+  n3["所得税法45条の不算入項目に該当するか（例外を除く） = いいえ · 成立"]:::entailed
+  n4["年末までに債務が成立したか = はい · 成立"]:::entailed
+  n5["年末までに給付の原因となる事実が発生したか = はい · 成立"]:::entailed
+  n6["年末までに金額を合理的に算定できたか = はい · 未確定"]:::unknown
+  n7["必要経費（一般の業務費用・債務確定の確認） · 成立"]:::entailed
+  n2 -->|"定義（すべて）"| n1
+  n3 -->|"定義（すべて）"| n1
+  n4 -->|"定義（すべて）"| n1
+  n5 -->|"定義（すべて）"| n1
+  n6 -->|"定義（すべて）"| n1
+  n7 -->|"必要条件"| n1
+  classDef entailed fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef refuted fill:#ffe4e6,stroke:#be123c,color:#881337
+  classDef unknown fill:#fef3c7,stroke:#b45309,color:#78350f
+```
+
+### この判定の出典
+
+- [所得税法 第37条（必要経費）](../sources/shotokuzeiho-37.md)
+- [所得税基本通達 37－1・37－2（債務が確定している費用）](../sources/kihon-tsutatsu-37-1-37-2.md)
+- [所得税法 第45条第1項（家事関連費等の必要経費不算入等）](../sources/shotokuzeiho-45-1.md)
 
 ## 判定定義
 
@@ -81,4 +119,16 @@ Accounting では未確認の項目は未回答にしてください。対象期
 
 ```json
 {"individuals":{"missingAmount":{"types":["Expense"],"values":{"business_expense":true,"excluded_by_45":false,"obligation":true,"event_occurred":true}}},"expected":{"missingAmount":{"DebtFixed":"unknown","ExpenseCandidate":"unknown"}}}
+```
+
+```json
+{"individuals":{"notEstimable":{"types":["Expense"],"values":{"business_expense":true,"excluded_by_45":false,"obligation":true,"event_occurred":true,"estimable":false}}},"expected":{"notEstimable":{"DebtFixed":"refuted","ExpenseCandidate":"refuted"}}}
+```
+
+```json
+{"individuals":{"noObligation":{"types":["Expense"],"values":{"business_expense":true,"excluded_by_45":false,"obligation":false,"event_occurred":true,"estimable":true}}},"expected":{"noObligation":{"DebtFixed":"refuted","ExpenseCandidate":"refuted"}}}
+```
+
+```json
+{"individuals":{"unrelated":{"types":["Expense"],"values":{"business_expense":false,"excluded_by_45":false,"obligation":true,"event_occurred":true,"estimable":true}}},"expected":{"unrelated":{"DebtFixed":"entailed","ExpenseCandidate":"refuted"}}}
 ```

@@ -13,9 +13,41 @@ stale_after: "2027-01-01"
 業務に必要な部分だけが対象です。50% なら Accounting の割合欄には 50、テストの business_share_bp には 5000（0.01%単位）と入力します。
 
 Accounting では未確認の項目は未回答にしてください。対象期間外の「非該当」は、この見本に適用するルールがないことを表します。金額や処理の有利不利は計算しません。
-出典は Vault の [OKF の目次](../index.md) から開けます。LLM Hub・Local LLM Hub の「オントロジーをテスト」では 3 件の例を切り替えて確認できます。
+出典は Vault の [OKF の目次](../index.md) から開けます。LLM Hub・Local LLM Hub の「オントロジーをテスト」では 6 件の例を切り替えて確認できます。
 
 <!-- tools/ontology から生成。変更は生成元へ。 -->
+
+## 判定例　50%以下でも区分可能（通達45－2ただし書）
+
+業務割合が50%の例です。業務分を区分できる場合とできない場合を比べます。青色申告の記録による判定は別です。
+
+| 業務に必要な部分を明らかに区分できるか | 判定 | テスト例 |
+|---|---|---|
+| 未回答 | 未確定 | `halfUnknown` |
+| はい | 該当 | `half` |
+| いいえ | 非該当 | `halfInseparable` |
+
+図は未回答の例（`halfUnknown`）です。各条件から右端の判定へ矢印をたどってください。
+
+```mermaid
+graph LR
+  n1["50#37;以下でも区分可能（通達45－2ただし書） · 未確定"]:::unknown
+  n2["業務に必要な割合（0.01#37;単位、50#37;なら5000）［5000］（いずれか）#62; 0 ∧ ≤ 5000"]
+  n3["業務に必要な部分を明らかに区分できるか = はい · 未確定"]:::unknown
+  n4["家事関連費（業務分だけを判定） · 成立"]:::entailed
+  n2 -->|"定義（すべて）"| n1
+  n3 -->|"定義（すべて）"| n1
+  n4 -->|"必要条件"| n1
+  classDef entailed fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef refuted fill:#ffe4e6,stroke:#be123c,color:#881337
+  classDef unknown fill:#fef3c7,stroke:#b45309,color:#78350f
+```
+
+### この判定の出典
+
+- [所得税法 第45条第1項（家事関連費等の必要経費不算入等）](../sources/shotokuzeiho-45-1.md)
+- [所得税法施行令 第96条（家事関連費）](../sources/shotokuzeiho-shikorei-96.md)
+- [所得税基本通達 45－1・45－2（家事関連費）](../sources/kihon-tsutatsu-45-1-45-2.md)
 
 ## 判定定義
 
@@ -90,4 +122,16 @@ Accounting では未確認の項目は未回答にしてください。対象期
 
 ```json
 {"individuals":{"documented":{"types":["SharedExpense"],"values":{"business_share_bp":2500,"blue_return":true,"documented":true}}},"expected":{"documented":{"MajorBusinessUse":"refuted","MinorBusinessUse":"unknown","BlueRecordedUse":"entailed"}}}
+```
+
+```json
+{"individuals":{"halfUnknown":{"types":["SharedExpense"],"values":{"business_share_bp":5000}}},"expected":{"halfUnknown":{"MajorBusinessUse":"refuted","MinorBusinessUse":"unknown","BlueRecordedUse":"unknown"}}}
+```
+
+```json
+{"individuals":{"halfInseparable":{"types":["SharedExpense"],"values":{"business_share_bp":5000,"separable":false}}},"expected":{"halfInseparable":{"MajorBusinessUse":"refuted","MinorBusinessUse":"refuted","BlueRecordedUse":"unknown"}}}
+```
+
+```json
+{"individuals":{"majorityUnknown":{"types":["SharedExpense"],"values":{"business_share_bp":5001,"blue_return":true,"documented":false}}},"expected":{"majorityUnknown":{"MajorBusinessUse":"unknown","MinorBusinessUse":"refuted","BlueRecordedUse":"refuted"}}}
 ```

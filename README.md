@@ -11,9 +11,30 @@
 > - 通達の写し6件（所得税基本通達、措置法通達、消費税の経理の通達）、告示2件（国税庁告示、財務大臣の告示）、国税庁の案内2件は、2026-12-19 に `python3 tools/check_circulars.py` で国税庁・財務省の実際のページ（HTML と PDF）と照合し、本文がそのまま含まれることを確かめました。国税庁の案内（タックスアンサー、申告の手引き）は法令でも通達でもなく、`type: NTA Guidance` として区別しています。
 > - 2027-01-01 施行の青色申告特別控除の改正が「令和9年分以後の所得税」に適用されることは、改正法の附則33条で確かめました。この条は e-Gov の抄録に入っていないため、衆議院の制定法律のページから写し、同じツールでページと照合しています。
 
+## 判定例を読む
+
+各ノートの冒頭で、一つの項目だけを変えた3例を比較できます。表の下には、未回答の例を判定したときの条件を示す Mermaid 図と、根拠の条文・通達へのリンクがあります。図は左から右へ読みます。途中の「成立」「不成立」は個々の条件の結果です。全体の判定は右端にあります。
+
+| 判定ノート | 例で変える項目 |
+|---|---|
+| [減価償却・少額資産](ontologies/asset.md) | 常時使用する従業員数を未回答・400人・401人で比較 |
+| [必要経費](ontologies/expense.md) | 年末までに金額を合理的に算定できたか |
+| [家事按分](ontologies/shared-expense.md) | 業務割合が50%のとき、業務分を明らかに区分できるか |
+| [青色申告特別控除](ontologies/blue-return.md) | 2027年分でデジタルシームレス保存・届出の要件を満たすか |
+
+ほかの例を図で確認するには、`npx onto-ts-studio` で [onto-ts Studio](https://github.com/takeshy/onto-ts/blob/main/guides/jp-tax-okf.md) を起動し、`ontologies/` のノートを開きます。図解の全体図でテスト結果を選ぶと、その例の判定をたどれます。
+
+### 減価償却の処理を一つ選んで確認する
+
+Accounting または Studio で [減価償却・少額資産](ontologies/asset.md) を開き、判定フォームの「確認する処理」で一つ選びます。既存の候補一覧に加えて、「選んだ処理が候補に含まれる」を確認できます。例えば `poolLimit_ikkatsu` と `poolLimit_normal` の2例は取得価額が同じ20万円で、一括償却なら不成立、通常償却なら成立です。
+
+この入力は `owl:oneOf` で [処理区分の計算](computations/shori-kubun.md)と同じ4つの値（`shogaku`、`ikkatsu`、`chusho_tokurei`、`normal`）に限定しています。未回答のままでも各候補を判定できます。候補が複数ある場合の有利不利は扱いません。
+
+**更新の順序**　`onto-ts` 1.0.0 を使う旧版の Accounting は列挙を読み込めません。先に Accounting を 0.10.0 以降に更新し、その後で税務ルールを取り込んでください。
+
 ## Accounting で判定する
 
-1. [Releases](https://github.com/takeshy/jp-tax-okf/releases/latest) の `jp-tax-okf-ontology.zip` を Vault のルートに展開します。分割版に対応した Accounting では、帳簿管理の「税務ルールを取り込む」でも同じ配置になります。
+1. [Releases](https://github.com/takeshy/jp-tax-okf/releases/latest) の `jp-tax-okf-ontology.zip` を Vault のルートに展開します。Accounting 0.10.0 以降では、帳簿管理の「税務ルールを取り込む」でも同じ配置になります。
 2. `Knowledge/jp-tax-okf/ontologies/` には [減価償却・少額資産](ontologies/asset.md)、[必要経費](ontologies/expense.md)、[家事按分](ontologies/shared-expense.md)、[青色申告特別控除](ontologies/blue-return.md) の4つの定義が入ります。`Knowledge/jp-tax-okf/index.md` からは判定ノート、概念の解説、計算方法、出典を開けます。
 3. [Accounting](https://github.com/takeshy/obsidian-accounting) の「ルールで判定」から分野を選び、確認できた項目だけ回答します。「出典」から条文や通達を開けます。判定に AI や Python は不要です。
 4. Local LLM Hub・LLM Hub・Gemini Helper の「知識」→「＋」から判定ノートを選びます。OKF を有効にして参照先を既定の `Knowledge` にすると、「OKF」から「日本の所得税（個人事業）」の資料も選べます。「オントロジーをテスト」で事例を1件ずつ切り替えられます。
@@ -38,7 +59,22 @@ npm ci --prefix tools/ontology --ignore-scripts
 python3 tools/package_ontology.py
 ```
 
-生成物は `dist/jp-tax-okf-ontology.zip` です。`onto-ts` 1.0.0 で JSON-LD を検証し、各事例を直接判定した結果と `DecisionForm` 経由の判定結果をそれぞれ期待値と照合します。バンドル検査とテストを通してから、判定定義と閲覧用の OKF（概念・計算の解説、出典、表データ、目次、履歴、ライセンス）を収録します。Python の計算プログラムは含みません。判定定義と例を変更するときは `tools/ontology/rules.mjs` と `examples.mjs` を編集し、`npm run build --prefix tools/ontology` で `ontologies/` 内の4ファイルを再生成します。条文の収録内容が変わった場合は、条件と期待値も見直してください。
+生成物は `dist/jp-tax-okf-ontology.zip` です。バンドル検査とテストを通してから、判定定義と閲覧用の OKF（概念・計算の解説、出典、表データ、目次、履歴、ライセンス）を収録します。Python の計算プログラムは含みません。
+
+生成・検証には `onto-ts-core` 1.3.1 を使います。JSON-LD を検証し、配布版の64例・357項目について、直接判定と `DecisionForm` 経由の判定をそれぞれ期待値と照合します。18種類の判定すべてに「該当」「非該当」「未確定」の例が必要です。収録例のほかに、減価償却の処理を指定していない20例それぞれで4つの処理を選んだ結果を確認します。
+
+判定条件は `tools/ontology/rules.mjs`、処理の選択肢は `asset-method.mjs`、入力と期待値は `examples.mjs`、図に使う例の組み合わせは `diagrams.mjs` で変更します。条文の収録内容が変わった場合は、条件と期待値も見直してください。
+
+```sh
+npm run build --prefix tools/ontology  # 配布用の4ノートを再生成する
+npm test --prefix tools/ontology       # 判定の検証とノートの再生成漏れの確認
+```
+
+隣に `obsidian-accounting` をチェックアウトして依存を導入してある場合は、ZIP の取り込みと全事例の判定を Accounting 側でも検証できます。
+
+```sh
+(cd ../obsidian-accounting && JP_TAX_OKF_ZIP=../jp-tax-okf/dist/jp-tax-okf-ontology.zip npm test)
+```
 
 GitHub Actions は pull request、main への push、手動実行で ZIP を検査し、成果物に保存します。`ontology-v` で始まるタグの push 時だけ、そのタグの GitHub Release に検査した ZIP を添付します。
 
@@ -48,7 +84,7 @@ GitHub Actions は pull request、main への push、手動実行で ZIP を検�
 tax-okf/
   index.md               バンドルのメタデータ（okf_version など）と目次
   log.md                 変更履歴
-  ontologies/  分野ごとの JSON-LD 定義、判定範囲、期待値付きのテスト
+  ontologies/            分野ごとの JSON-LD 定義、判定範囲、期待値付きのテスト
   concepts/              判定に使う概念（type: Tax Rule / Decision Procedure）
     hitsuyo-keihi.md       必要経費の範囲
     kaji-kanrenhi.md       家事関連費と按分

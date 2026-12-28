@@ -26,20 +26,50 @@ for note in NOTES.values():
             TESTS[key].update(test[key])
 
 
+def asset_methods(values):
+    params = dict(values)
+    params["tokurei_used_this_year"] = 0 if params.pop("within_annual_cap") else 3000000
+    return [o["method"] for o in shori_kubun.run(params)["options"]]
+
+
 class OntologyTest(unittest.TestCase):
+    def test_definitions_and_diagrams(self):
+        for path, note in NOTES.items():
+            with self.subTest(note=path):
+                graph = json.loads(note.split("```jsonld\n")[1].split("\n```")[0])["@graph"]
+                for node in graph:
+                    if "owl:intersectionOf" in node.get("owl:equivalentClass", {}):
+                        parts = node["owl:equivalentClass"]["owl:intersectionOf"]["@list"]
+                        for parent in node["rdfs:subClassOf"]:
+                            self.assertEqual(parts.count(parent), 1, node["@id"])
+
+                section = note.split("## 判定例　")[1].split("## 判定定義")[0]
+                goal = next(n for n in graph if n.get("skos:prefLabel") == section.splitlines()[0])
+                diagram = section.split("```mermaid\n")[1].split("\n```")[0]
+                self.assertIn("未確定", diagram)
+                links = re.findall(r"\]\(\.\./sources/([\w-]+)\.md\)", section)
+                self.assertCountEqual(["ex:source/" + key for key in links],
+                                      [ref["@id"] for ref in goal["dct:source"]])
+
     def test_asset_options(self):
         names = {"ShogakuAsset": "shogaku", "ChushoBeforeReform": "chusho_tokurei",
                  "ChushoTokureiOption": "chusho_tokurei", "IkkatsuOption": "ikkatsu", "NormalOption": "normal"}
+        note = NOTES["ontologies/asset.md"]
+        graph = json.loads(note.split("```jsonld\n")[1].split("\n```")[0])["@graph"]
+        method = next(n for n in graph if n.get("@id") == "ex:AssetMethod")
+        members = method["owl:equivalentClass"]["owl:oneOf"]["@list"]
+        self.assertCountEqual([m["@id"] for m in members], ["ex:" + name for name in set(names.values())])
         for key, item in TESTS["individuals"].items():
             expected = TESTS["expected"][key]
-            if item["types"] != ["Asset"] or "unknown" in expected.values():
+            if item["types"] != ["Asset"] or any(expected[c] == "unknown" for c in names):
                 continue
             with self.subTest(case=key):
                 params = dict(item["values"])
-                params["tokurei_used_this_year"] = 0 if params.pop("within_annual_cap") else 3000000
-                actual = shori_kubun.run(params)["options"]
-                self.assertCountEqual([names[c] for c, status in expected.items() if status == "entailed"],
-                                      [o["method"] for o in actual])
+                selected = params.pop("method", None)
+                actual = asset_methods(params)
+                self.assertCountEqual([names[c] for c in names if expected[c] == "entailed"], actual)
+                if selected is not None:
+                    self.assertEqual(expected["SelectedOption"], "entailed" if selected in actual else "refuted")
 
     def test_blue_tier(self):
         for key, item in TESTS["individuals"].items():
@@ -47,9 +77,10 @@ class OntologyTest(unittest.TestCase):
             if params.get("tax_year") not in (2026, 2027) or "unknown" in TESTS["expected"][key].values():
                 continue
             with self.subTest(case=key):
-                tier = aoiro_kojo.run(params)["tier"] // 10000
-                self.assertEqual([name for name, v in TESTS["expected"][key].items() if v == "entailed"],
-                                 [f"Blue{params['tax_year']}Tier{tier}"])
+                result = aoiro_kojo.run(params)
+                # 青色申告の承認なしと、2027年分の10万円の段の制限はどちらも tier が 0。
+                tiers = [] if result["rules"] is None else [f"Blue{result['rules']}Tier{result['tier'] // 10000}"]
+                self.assertEqual([name for name, v in TESTS["expected"][key].items() if v == "entailed"], tiers)
 
     def test_zip(self):
         first, second = BytesIO(), BytesIO()
@@ -69,8 +100,8 @@ class OntologyTest(unittest.TestCase):
                 cited = {node["dct:references"] for node in graph if "dct:references" in node}
                 self.assertTrue(cited)
                 refs.update(cited)
-            self.assertEqual(len(TESTS["individuals"]), 33)
-            self.assertEqual(sum(map(len, TESTS["expected"].values())), 162)
+            self.assertEqual(len(TESTS["individuals"]), 64)
+            self.assertEqual(sum(map(len, TESTS["expected"].values())), 357)
             allowed = {"index.md", "log.md", "LICENSE", *NOTES}
             for folder, pattern in (("concepts", "*.md"), ("computations", "*.md"),
                                     ("sources", "*.md"), ("references/data", "*.json")):

@@ -34,6 +34,7 @@ license: CC-BY-4.0
 - [家事按分](ontologies/shared-expense.md)
 - [青色申告特別控除](ontologies/blue-return.md)
 
+減価償却ノートの「確認する処理」は任意の4択です。Accounting では 0.10.0 以降を使ってください。
 Accounting の「税務判定」か、LLM Hub・Local LLM Hub の「知識」から判定ノートを選びます。
 申告に使う前に適用年分、原文、専門家の見解を確認してください。
 

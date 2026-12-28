@@ -1,4 +1,5 @@
 // 判定に必要な事実と出典を明示する。計算や未入力の値の補完は行わない。
+import { methods } from "./asset-method.mjs";
 import { readFileSync } from "node:fs";
 
 const properties = {};
@@ -34,9 +35,8 @@ function subject(name, label, fields) {
       if (!title) throw Error("出典名を確認してください: " + ref);
       sources[ref] = { title, resource };
     }
-    concepts[id] = {
-      label, subClassOf: [name], equivalentTo: [name, ...conditions], sources: refs,
-    };
+    // onto-ts-core は JSON-LD の同値条件に subClassOf の親を含める。
+    concepts[id] = { label, subClassOf: [name], equivalentTo: conditions, sources: refs };
   };
 }
 
@@ -75,6 +75,18 @@ for (const [id, from, until, limit, staff, revision] of [
   range("acquired_on", { gte: from, lte: until }),
   cost({ gte: 100000, lt: limit }), range("employees", { gte: 0, lte: staff }));
 }
+
+// 処理の候補は複数成立し得る。確認したい処理だけを単一選択にする。
+concepts.AssetMethod = { label: "確認する処理区分", oneOf: Object.keys(methods) };
+properties.method = {
+  label: "確認する処理", type: "object", range: "AssetMethod", functional: true, multiple: false,
+};
+concepts.Asset.properties.push("method");
+const candidates = Object.values(methods).flat();
+const methodSources = [...new Set(candidates.flatMap(id => concepts[id].sources))];
+asset("SelectedOption", "選んだ処理が候補に含まれる", methodSources,
+  any(...Object.entries(methods).map(([value, options]) =>
+    all(yes("method", value), options.length === 1 ? options[0] : any(...options)))));
 
 const expense = subject("Expense", "必要経費（一般の業務費用・債務確定の確認）", {
   business_expense: "その年の収入に直接必要な費用またはその年の業務上の費用か",
